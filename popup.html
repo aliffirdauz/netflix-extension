@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Netflix Profile Locker</title>
+  <style>
+    body {
+      width: 200px;
+      padding: 15px;
+      font-family: sans-serif;
+    }
+    select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #e50914;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #b20710;
+    }
+  </style>
+</head>
+<body>
+  <h3 style="margin-top: 0;">Netflix Profile</h3>
+  <select id="profileSelect">
+    <option value="A">Profile A</option>
+    <option value="B">Profile B</option>
+    <option value="C">Profile C</option>
+    <option value="D">Profile D</option>
+    <option value="E">Profile E</option>
+  </select>
+
+  <button id="saveBtn">Save Profile</button>
+
+  <!-- No longer needs type="module" -->
+  <script src="popup.js"></script>
+</body>
+</html>

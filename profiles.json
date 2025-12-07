@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "A": { "active": false, "lastActiveAt": null },
+    "B": { "active": false, "lastActiveAt": null },
+    "C": { "active": false, "lastActiveAt": null },
+    "D": { "active": false, "lastActiveAt": null },
+    "E": { "active": false, "lastActiveAt": null }
+  }
+}
