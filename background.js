@@ -1,3 +1,5 @@
+import { db } from "./firebase.js";
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (msg.action === "SET_PROFILE") {
         const profileData = {
@@ -6,35 +8,84 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             lastActiveAt: Date.now()
         };
 
-        // Save to Chrome storage
-        chrome.storage.local.get(['profiles'], (result) => {
-            const profiles = result.profiles || {};
+        // First, set all profiles to inactive
+        db.get("profiles").then(profiles => {
+            const updates = {};
             
-            // Set all profiles to inactive first
-            Object.keys(profiles).forEach(key => {
-                profiles[key].active = false;
-            });
+            // Deactivate all profiles
+            if (profiles) {
+                Object.keys(profiles).forEach(key => {
+                    updates[`profiles/${key}/active`] = false;
+                });
+            }
             
-            // Set the selected profile as active
-            profiles[msg.profile] = profileData;
+            // Activate the selected profile
+            updates[`profiles/${msg.profile}`] = profileData;
             
-            chrome.storage.local.set({ profiles }, () => {
-                if (chrome.runtime.lastError) {
-                    console.error("Storage error:", chrome.runtime.lastError);
-                    sendResponse({ ok: false, error: chrome.runtime.lastError.message });
-                } else {
-                    sendResponse({ ok: true });
-                }
+            // Apply all updates
+            return Promise.all(
+                Object.keys(updates).map(path => 
+                    db.update(path.includes('/') ? path.split('/')[0] : path, 
+                              path.includes('/') ? { [path.split('/').slice(1).join('/')]: updates[path] } : updates[path])
+                )
+            );
+        }).then(() => {
+            sendResponse({ ok: true });
+        }).catch(err => {
+            console.error("Firebase error:", err);
+            sendResponse({ ok: false, error: err.message });
+        });
+
+        return true; // Keep message channel open for async response
+    }
+
+    if (msg.action === "GET_PROFILES") {
+        db.get("profiles").then(profiles => {
+            sendResponse({ ok: true, profiles: profiles || {} });
+        }).catch(err => {
+            console.error("Firebase error:", err);
+            sendResponse({ ok: false, error: err.message });
+        });
+
+        return true;
+    }
+
+    if (msg.action === "LISTEN_PROFILES") {
+        // Start listening to profile changes
+        const eventSource = db.listen("profiles", (data, path) => {
+            // Broadcast changes to all tabs
+            chrome.tabs.query({}, (tabs) => {
+                tabs.forEach(tab => {
+                    chrome.tabs.sendMessage(tab.id, {
+                        action: "PROFILES_UPDATED",
+                        profiles: data
+                    }).catch(() => {
+                        // Ignore errors for tabs that don't have content script
+                    });
+                });
             });
         });
 
-        return true; // Keep the message channel open for async response
-    }
-    
-    if (msg.action === "GET_PROFILES") {
-        chrome.storage.local.get(['profiles'], (result) => {
-            sendResponse({ ok: true, profiles: result.profiles || {} });
-        });
+        // Store the event source reference
+        chrome.storage.local.set({ eventSourceActive: true });
+
+        sendResponse({ ok: true });
         return true;
     }
+});
+
+// Initialize profiles structure if it doesn't exist
+db.get("profiles").then(profiles => {
+    if (!profiles) {
+        const initialProfiles = {
+            A: { active: false, lastActiveAt: null, usedBy: null },
+            B: { active: false, lastActiveAt: null, usedBy: null },
+            C: { active: false, lastActiveAt: null, usedBy: null },
+            D: { active: false, lastActiveAt: null, usedBy: null },
+            E: { active: false, lastActiveAt: null, usedBy: null }
+        };
+        return db.set("profiles", initialProfiles);
+    }
+}).catch(err => {
+    console.error("Failed to initialize profiles:", err);
 });

@@ -4,31 +4,60 @@
   <title>Netflix Profile Locker</title>
   <style>
     body {
-      width: 200px;
+      width: 300px;
       padding: 15px;
-      font-family: sans-serif;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #141414;
+      color: #fff;
+    }
+    h3 {
+      margin-top: 0;
+      color: #e50914;
+      font-size: 18px;
     }
     select {
       width: 100%;
-      padding: 8px;
+      padding: 10px;
       margin-bottom: 10px;
+      background: #2f2f2f;
+      color: #fff;
+      border: 1px solid #555;
+      border-radius: 4px;
+      font-size: 14px;
     }
     button {
       width: 100%;
-      padding: 10px;
+      padding: 12px;
       background: #e50914;
       color: white;
       border: none;
       border-radius: 4px;
       cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
     }
     button:hover {
       background: #b20710;
     }
+    button:disabled {
+      background: #666;
+      cursor: not-allowed;
+    }
+    #profileStatus {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #333;
+      font-size: 12px;
+    }
+    #profileStatus h4 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      color: #e50914;
+    }
   </style>
 </head>
 <body>
-  <h3 style="margin-top: 0;">Netflix Profile</h3>
+  <h3>🎬 Netflix Profile</h3>
   <select id="profileSelect">
     <option value="A">Profile A</option>
     <option value="B">Profile B</option>
@@ -39,7 +68,8 @@
 
   <button id="saveBtn">Save Profile</button>
 
-  <!-- No longer needs type="module" -->
-  <script src="popup.js"></script>
+  <div id="profileStatus"></div>
+
+  <script type="module" src="popup.js"></script>
 </body>
 </html>
